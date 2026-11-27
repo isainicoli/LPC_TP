@@ -55,7 +55,6 @@ orienta(isabel, luane).
 orienta(soraia, amanda).
 
 
-------------------------------------------------------------------------------------------------------------------
 /*PARTE 2:
 Implemente as seguintes regras utilizando recursao e corte (!) quando necessario para
 evitar loops infinitos:
@@ -94,7 +93,6 @@ direta se houver relacao de orientacao ou se forem colegas de turma.*/
 % rede_colaboracao(X, Y, Grau)
 
 
-------------------------------------------------------------------------------------------------------------------
 /*PARTE 3:
 Escreva regras para consultas complexas que respondam as seguintes perguntas (e inclua
 os exemplos de consultas no codigo):
@@ -108,7 +106,6 @@ disciplina D no mesmo semestre, mas possuem orientadores de departamentos difere
 conflito_horario(E1, E2, D);
 
 
-------------------------------------------------------------------------------------------------------------------
 /*PARTE 4:
 Implemente o predicado formar_banca(Estudante, Professor1, Professor2) que seleciona dois professores distintos para a banca de um estudante,
 obedecendo as seguintes restricoes logicas:
@@ -119,7 +116,6 @@ Os dois professores nao podem ter uma relacao direta de orientacao entre si.*/
 % formar_banca(E1, P1, P2);
 
 
-------------------------------------------------------------------------------------------------------------------
 /*TESTES DE CONSULTAS: */
 /*PARTE 2:*/
 ?- colega_turma(isadora, amanda).
