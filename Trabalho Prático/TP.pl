@@ -79,9 +79,12 @@ de um estudante se ele o orientou diretamente ou se orientou alguem que e ancest
 /*A lógica seria: Prof é ancestral acadêmico de um estudante se ele orientar estudante diretamente, ou se orienta X que orienta o estudante.*/
 % ancestral_academico(Professor, Estudante)
 
+% Caso 1: orientação direta.
 ancestral_academico(P, E) :-
-    orienta(P, E).
+    orienta(P, E),
+    !.
 
+% Caso 2: orientação indireta.
 ancestral_academico(P, E) :-
     orienta(P, X),
     ancestral_academico(X, E).
@@ -92,6 +95,41 @@ entre duas pessoas (estudantes ou professores). Considere que ha uma conexao
 direta se houver relacao de orientacao ou se forem colegas de turma.*/
 % rede_colaboracao(X, Y, Grau)
 
+% Verifica se duas pessoas possuem conexão.
+conexao(X, Y) :-
+    orienta(X, Y).
+conexao(X, Y) :-
+    orienta(Y, X).
+conexao(X, Y) :-
+    colega_turma(X, Y).
+
+% Busca o menor grau de colaboração.
+rede_colaboracao(X, Y, Grau) :-
+    X \= Y,
+    busca_grau(X, Y, 1, Grau).
+
+% Retorna o grau se encontrar um caminho.
+busca_grau(X, Y, GrauAtual, Grau) :-
+    caminho(X, Y, GrauAtual),
+    !,
+    Grau = GrauAtual.
+
+% Se não encontrar, aumenta o grau e tenta novamente.
+busca_grau(X, Y, GrauAtual, Grau) :-
+    GrauAtual < 20,
+    NovoGrau is GrauAtual + 1,
+    busca_grau(X, Y, NovoGrau, Grau).
+
+% Verifica se existe conexão direta.
+caminho(X, Y, 1) :-
+    conexao(X, Y).
+
+% Procura conexões indiretas.
+caminho(X, Y, Grau) :-
+    Grau > 1,
+    conexao(X, Z),
+    NovoGrau is Grau - 1,
+    caminho(Z, Y, NovoGrau).
 
 /*PARTE 3:
 Escreva regras para consultas complexas que respondam as seguintes perguntas (e inclua
