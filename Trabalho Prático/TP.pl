@@ -11,7 +11,7 @@ Modele os seguintes predicados na sua base de conhecimento Prolog:
 
 professor(Nome, Departamento, Titulacao): Define os professores da instituicao,
 indicando seu nome, departamento e titulao*/
-% professor(Nome, Departamento, Titulacao)
+% professor(Nome, Departamento, Titulacao) 
 
 professor(anderson, eco, doutor).
 professor(soraia, cc, doutor).
@@ -136,12 +136,12 @@ Escreva regras para consultas complexas que respondam as seguintes perguntas (e 
 os exemplos de consultas no codigo):
 academico_isolado(P): Identifica professores que nao possuem nenhum orientando
 direto nem indireto. */
-% academico_isolado(P);
+% academico_isolado(P)
 
 
 /*conflito_horario(E1, E2, D): Verifica se dois estudantes E1 e E2 cursam a mesma
 disciplina D no mesmo semestre, mas possuem orientadores de departamentos diferentes*/
-conflito_horario(E1, E2, D);
+% conflito_horario(E1, E2, D)
 
 
 /*PARTE 4:
@@ -151,31 +151,34 @@ Nenhum dos professores pode ser o orientador direto do estudante.
 Pelo menos um dos professores da banca deve pertencer ao mesmo departamento
 do curso do estudante.
 Os dois professores nao podem ter uma relacao direta de orientacao entre si.*/
-% formar_banca(E1, P1, P2);
+% formar_banca(E1, P1, P2)
 
 
 /*TESTES DE CONSULTAS: */
 /*PARTE 2:*/
-?- colega_turma(isadora, amanda).
-?- colega_turma(francesco, miguel).
-?- colega_turma(luane, catatau).
+colega_turma(isadora, amanda).
+colega_turma(francesco, miguel).
+colega_turma(luane, catatau).
 
-?- ancestral_academico(anderson, isadora).
-?- ancestral_academico(henry, luane).
-?- ancestral_academico(isabel, luane).
+ancestral_academico(anderson, isadora).
+ancestral_academico(henry, luane).
+ancestral_academico(isabel, luane).
 
+rede_colaboracao(francesco, anderson, Grau).
+rede_colaboracao(luane, amanda, Grau).
+rede_colaboracao(soraia, agustini, Grau).
 
 /*PARTE 3:*/
-?- academico_isolado(agustini);
-?- academico_isolado(otavio);
-?- academico_isolado(soraia);
+academico_isolado(agustini).
+academico_isolado(otavio).
+academico_isolado(soraia).
 
-?- conflito_horario(luane, amanda, logica).
-?- conflito_horario(francesco, miguel, poo_eco).
-?- conflito_horario(isadora, catatau, circuitos_i).
+conflito_horario(luane, amanda, logica).
+conflito_horario(francesco, miguel, poo_eco).
+conflito_horario(isadora, catatau, circuitos_i).
 
 
 /*PARTE 4:*/
-?- formar_banca(francesco, anderson, agustini).
-?- formar_banca(isadora, isabel, soraia).
-?- formar_banca(luane, henry, otavio).
+formar_banca(francesco, anderson, agustini).
+formar_banca(isadora, isabel, soraia).
+formar_banca(luane, henry, otavio).
