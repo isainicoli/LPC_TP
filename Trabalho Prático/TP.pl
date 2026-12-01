@@ -6,13 +6,9 @@ Alunos:
     Luane Piloneto Dal Mora 
 */
 
-/*PARTE 1:
-Modele os seguintes predicados na sua base de conhecimento Prolog:
+/* ================= PARTE 1: FATOS ================= */
 
-professor(Nome, Departamento, Titulacao): Define os professores da instituicao,
-indicando seu nome, departamento e titulao*/
-% professor(Nome, Departamento, Titulacao) 
-
+% professor(Nome, Departamento, Titulacao)
 professor(anderson, eco, doutor).
 professor(soraia, cc, doutor).
 professor(isabel, matematica, mestre).
@@ -20,9 +16,7 @@ professor(henry, cc, doutor).
 professor(agustini, cc, doutor).
 professor(otavio, cdia, mestre).
 
-/*estudante(Nome, Curso, AnoIngresso): Define os estudantes cadastrados, especificando seu nome, curso e ano de ingresso.*/
 % estudante(Nome, Curso, AnoIngresso)
-
 estudante(amanda, cc, 2026/1).
 estudante(isadora, cc, 2026/1).
 estudante(catatau, ee, 2022/2).
@@ -30,9 +24,7 @@ estudante(francesco, eco, 2026/1).
 estudante(luane, cdia, 2026/1).
 estudante(miguel, cc, 2026/1).
 
-/*cursa(Estudante, Disciplina, Semestre): Relaciona o estudante a disciplina cursada em um determinado semestre.*/
 % cursa(Estudante, Disciplina, Semestre)
-
 cursa(isadora, logica, segundo).
 cursa(isadora, poo, segundo).
 cursa(amanda, logica, segundo).
@@ -42,12 +34,10 @@ cursa(francesco, poo_eco, segundo).
 cursa(francesco, fsd, segundo).
 cursa(luane, pod, segundo).
 cursa(luane, calc_ii, segundo).
+cursa(luane, logica, segundo). 
 cursa(miguel, fsd, terceiro).
 
-/* orienta(Professor, Estudante): Representa a relacao de orientacao academica
-(TCC, Mestrado ou Doutorado) entre um professor e um estudante.*/
 % orienta(Professor, Estudante)
-
 orienta(agustini, isadora).
 orienta(anderson, francesco).
 orienta(henry, catatau).
@@ -55,7 +45,7 @@ orienta(isabel, luane).
 orienta(soraia, amanda).
 
 
-/*PARTE 2:
+/* ================= PARTE 2: RELAÇÕES DERIVADAS =================
 Implemente as seguintes regras utilizando recursao e corte (!) quando necessario para
 evitar loops infinitos:
 
@@ -81,8 +71,7 @@ de um estudante se ele o orientou diretamente ou se orientou alguem que e ancest
 
 % Caso 1: orientação direta.
 ancestral_academico(P, E) :-
-    orienta(P, E),
-    !.
+    orienta(P, E).
 
 % Caso 2: orientação indireta.
 ancestral_academico(P, E) :-
@@ -131,20 +120,30 @@ caminho(X, Y, Grau) :-
     NovoGrau is Grau - 1,
     caminho(Z, Y, NovoGrau).
 
-/*PARTE 3:
+/* ================= PARTE 3: CONSULTAS AVANÇADAS =================
 Escreva regras para consultas complexas que respondam as seguintes perguntas (e inclua
 os exemplos de consultas no codigo):
 academico_isolado(P): Identifica professores que nao possuem nenhum orientando
 direto nem indireto. */
 % academico_isolado(P)
-
+academico_isolado(P) :-
+    professor(P, _, _),             % Verifica se P esta cadastrado como professor
+    \+ ancestral_academico(P, _).   % Verifica se P nao possui orientandos
 
 /*conflito_horario(E1, E2, D): Verifica se dois estudantes E1 e E2 cursam a mesma
 disciplina D no mesmo semestre, mas possuem orientadores de departamentos diferentes*/
 % conflito_horario(E1, E2, D)
+conflito_horario(E1, E2, D) :-
+    dif(E1, E2),                    % Garante que os estudantes sejam diferentes
+    cursa(E1, D, S),                % Verifica a disciplina e o semestre cursado por E1
+    cursa(E2, D, S),                % Verifica se E2 cursa a mesma disciplina no mesmo semestre
+    orienta(P1, E1),                % Identifica o orientador de E1
+    orienta(P2, E2),                % Identifica o orientador de E2
+    professor(P1, Dep1, _),         % Identifica o departamento do orientador de E1
+    professor(P2, Dep2, _),         % Identifica o departamento do orientador de E2
+    dif(Dep1, Dep2).                % Verifica se os orientadores pertencem a departamentos diferentes
 
-
-/*PARTE 4:
+/* ================= PARTE 4: ALOCAÇÃO COM RESTRIÇÕES =================
 Implemente o predicado formar_banca(Estudante, Professor1, Professor2) que seleciona dois professores distintos para a banca de um estudante,
 obedecendo as seguintes restricoes logicas:
 Nenhum dos professores pode ser o orientador direto do estudante.
@@ -152,33 +151,54 @@ Pelo menos um dos professores da banca deve pertencer ao mesmo departamento
 do curso do estudante.
 Os dois professores nao podem ter uma relacao direta de orientacao entre si.*/
 % formar_banca(E1, P1, P2)
+formar_banca(E, P1, P2) :-
+    estudante(E, Curso, _),
+    professor(P1, Dep1, _),
+    professor(P2, Dep2, _),
+    dif(P1, P2),                         % professores distintos
+    \+ orienta(P1, E),                   % nenhum é orientador direto
+    \+ orienta(P2, E),
+    mesmo_depto(Curso, Dep1, Dep2),      % pelo menos um do depto do curso
+    \+ orienta(P1, P2),                  % sem orientação direta entre si
+    \+ orienta(P2, P1).
+
+% Verdadeiro se ao menos um dos departamentos for o do curso
+mesmo_depto(Curso, Dep1, _) :-
+    Curso == Dep1, !.
+mesmo_depto(Curso, _, Dep2) :-
+    Curso == Dep2.
 
 
-/*TESTES DE CONSULTAS: */
-/*PARTE 2:*/
-colega_turma(isadora, amanda).
-colega_turma(francesco, miguel).
-colega_turma(luane, catatau).
+/********************************************************
+TESTES DE CONSULTAS
 
-ancestral_academico(anderson, isadora).
-ancestral_academico(henry, luane).
-ancestral_academico(isabel, luane).
+PARTE 2:
+?- colega_turma(isadora, amanda).
+?- colega_turma(francesco, miguel).
+?- colega_turma(luane, catatau).
 
-rede_colaboracao(francesco, anderson, Grau).
-rede_colaboracao(luane, amanda, Grau).
-rede_colaboracao(soraia, agustini, Grau).
+?- ancestral_academico(anderson, francesco).
+?- ancestral_academico(isabel, luane).
+?- ancestral_academico(henry, luane).
 
-/*PARTE 3:*/
-academico_isolado(agustini).
-academico_isolado(otavio).
-academico_isolado(soraia).
+?- rede_colaboracao(francesco, anderson, G).
+?- rede_colaboracao(soraia, agustini, G).
+?- rede_colaboracao(luane, amanda, G).
 
-conflito_horario(luane, amanda, logica).
-conflito_horario(francesco, miguel, poo_eco).
-conflito_horario(isadora, catatau, circuitos_i).
+PARTE 3:
+?- academico_isolado(otavio).
+?- academico_isolado(soraia).
+?- academico_isolado(agustini).
+?- academico_isolado(P).
 
+?- conflito_horario(luane, amanda, logica).
+?- conflito_horario(isadora, amanda, logica).
+?- conflito_horario(E1, E2, D).
 
-/*PARTE 4:*/
-formar_banca(francesco, anderson, agustini).
-formar_banca(isadora, isabel, soraia).
-formar_banca(luane, henry, otavio).
+PARTE 4:
+?- formar_banca(luane, henry, otavio).
+?- formar_banca(isadora, isabel, soraia).
+?- formar_banca(francesco, anderson, agustini).
+?- formar_banca(catatau, P1, P2).
+?- formar_banca(isadora, P1, P2).
+********************************************************/
