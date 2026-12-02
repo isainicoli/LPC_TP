@@ -43,7 +43,10 @@ orienta(anderson, francesco).
 orienta(henry, catatau).
 orienta(isabel, luane).
 orienta(soraia, amanda).
+orienta(anderson, henry).
 
+% O uso de letras minúsculas ex: miguel, alest_i, ..., indica que aquilo é um átomo, um valor fixo.
+% O ponto final (.) funciona como o ponto final de uma frase, ele termina uma cláusula.
 
 /* ================= PARTE 2: RELAÇÕES DERIVADAS =================
 Implemente as seguintes regras utilizando recursao e corte (!) quando necessario para
@@ -63,6 +66,9 @@ colega_turma(X, Y) :-
     cursa(X, D, S),
     cursa(Y, D, S).
 
+% O sinal (:-) significa que "a" é verdade SE "b" for verdade.
+% O underline (_) funciona como um dont care, ele não se importa com o valor que tem ali.
+% A vírgula (,) é a nossa conjunção E (^), ou seja, todas as condições precisam ser verdadeiras.
 
 /*ancestral_academico(Professor, Estudante): Define a arvore academica de orientacao. Um professor e ancestral academico
 de um estudante se ele o orientou diretamente ou se orientou alguem que e ancestral academico desse estudante.*/
@@ -120,6 +126,8 @@ caminho(X, Y, Grau) :-
     NovoGrau is Grau - 1,
     caminho(Z, Y, NovoGrau).
 
+% "is" faz conta aritmética.
+
 /* ================= PARTE 3: CONSULTAS AVANÇADAS =================
 Escreva regras para consultas complexas que respondam as seguintes perguntas (e inclua
 os exemplos de consultas no codigo):
@@ -143,6 +151,9 @@ conflito_horario(E1, E2, D) :-
     professor(P2, Dep2, _),         % Identifica o departamento do orientador de E2
     dif(Dep1, Dep2).                % Verifica se os orientadores pertencem a departamentos diferentes
 
+    % A letra maiúscula, ex: X, Y, Dep1, ..., significa uma variável, ele tenta achar valores que tornem essa regra verdadeira.
+    % dif(X,Y) ou \= representa que X é diferente de Y.
+
 /* ================= PARTE 4: ALOCAÇÃO COM RESTRIÇÕES =================
 Implemente o predicado formar_banca(Estudante, Professor1, Professor2) que seleciona dois professores distintos para a banca de um estudante,
 obedecendo as seguintes restricoes logicas:
@@ -155,11 +166,11 @@ formar_banca(E, P1, P2) :-
     estudante(E, Curso, _),
     professor(P1, Dep1, _),
     professor(P2, Dep2, _),
-    dif(P1, P2),                         % professores distintos
-    \+ orienta(P1, E),                   % nenhum é orientador direto
+    dif(P1, P2),                         
+    \+ orienta(P1, E),                   
     \+ orienta(P2, E),
-    mesmo_depto(Curso, Dep1, Dep2),      % pelo menos um do depto do curso
-    \+ orienta(P1, P2),                  % sem orientação direta entre si
+    mesmo_depto(Curso, Dep1, Dep2),      
+    \+ orienta(P1, P2),                  
     \+ orienta(P2, P1).
 
 % Verdadeiro se ao menos um dos departamentos for o do curso
@@ -168,37 +179,39 @@ mesmo_depto(Curso, Dep1, _) :-
 mesmo_depto(Curso, _, Dep2) :-
     Curso == Dep2.
 
+% \+ significa negação por falha. Se ele não consegue provar, significa que é falso.
+% O sinal de exclamação (!) é o "corte", ele diz ao prolog que se ele ja achou uma solução, não precisa procurar outra alternativa.
 
 /********************************************************
 TESTES DE CONSULTAS
 
 PARTE 2:
-?- colega_turma(isadora, amanda).
-?- colega_turma(francesco, miguel).
-?- colega_turma(luane, catatau).
+ colega_turma(isadora, amanda).
+ colega_turma(francesco, miguel).
+ colega_turma(luane, catatau).
 
-?- ancestral_academico(anderson, francesco).
-?- ancestral_academico(isabel, luane).
-?- ancestral_academico(henry, luane).
+ ancestral_academico(anderson, francesco).
+ ancestral_academico(isabel, luane).
+ ancestral_academico(henry, luane).
 
-?- rede_colaboracao(francesco, anderson, G).
-?- rede_colaboracao(soraia, agustini, G).
-?- rede_colaboracao(luane, amanda, G).
+ rede_colaboracao(francesco, anderson, G).
+ rede_colaboracao(soraia, agustini, G).
+ rede_colaboracao(luane, amanda, G).
 
 PARTE 3:
-?- academico_isolado(otavio).
-?- academico_isolado(soraia).
-?- academico_isolado(agustini).
-?- academico_isolado(P).
+ academico_isolado(otavio).
+ academico_isolado(soraia).
+ academico_isolado(agustini).
+ academico_isolado(P).
 
-?- conflito_horario(luane, amanda, logica).
-?- conflito_horario(isadora, amanda, logica).
-?- conflito_horario(E1, E2, D).
+ conflito_horario(luane, amanda, logica).
+ conflito_horario(isadora, amanda, logica).
+ conflito_horario(E1, E2, D).
 
 PARTE 4:
-?- formar_banca(luane, henry, otavio).
-?- formar_banca(isadora, isabel, soraia).
-?- formar_banca(francesco, anderson, agustini).
-?- formar_banca(catatau, P1, P2).
-?- formar_banca(isadora, P1, P2).
+ formar_banca(luane, henry, otavio).
+ formar_banca(isadora, isabel, soraia).
+ formar_banca(francesco, anderson, agustini).
+ formar_banca(catatau, P1, P2).
+ formar_banca(isadora, P1, P2).
 ********************************************************/
